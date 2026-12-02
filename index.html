@@ -69,7 +69,7 @@
                             </span>
                             <span id="ai-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-100 border border-emerald-400/30">
                                 <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                                <span id="ai-status-text">AI Gemini Flash Cepat: Siap</span>
+                                <span id="ai-status-text">AI Gemini 3.5 Flash HD: Siap</span>
                             </span>
                             <button type="button" id="sheet-status-badge" onclick="window.app.switchTab('spreadsheet')" title="Klik untuk atur koneksi Google Spreadsheet" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 transition cursor-pointer">
                                 <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
@@ -149,7 +149,7 @@
                         <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                             <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                                 <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
-                                <span>Lembar Jawaban Siswa (Kontras Tinggi)</span>
+                                <span>Lembar Jawaban Siswa (Foto HD)</span>
                             </h2>
                             <span id="student-img-count" class="text-xs font-bold bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-lg">0 Halaman</span>
                         </div>
@@ -186,7 +186,7 @@
                                         <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-xs sm:text-sm font-bold text-slate-700">Unggah 1 atau beberapa halaman jawaban</p>
-                                    <p class="text-[11px] text-slate-400 mt-1">Foto otomatis dioptimalkan ke hitam-putih kontras tinggi agar unggahan ringan dan tanda silang terbaca tajam.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">Foto otomatis diubah ke hitam putih ber-kontras tajam agar tanda silang kecil pada Pilihan Ganda terbaca presisi.</p>
                                 </div>
 
                                 <div id="student-preview-stage" class="hidden w-full h-[330px] sm:h-[380px] overflow-auto flex items-center justify-center p-2">
@@ -986,7 +986,7 @@
     <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- =====================================================================
-         SCRIPT UTAMA: PENYIMPANAN HYBRID + GEMINI FLASH CEPAT + SPREADSHEET
+         SCRIPT UTAMA: PENYIMPANAN HYBRID + GEMINI 3.5 FLASH HD + SPREADSHEET
     ====================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1384,8 +1384,83 @@ function buatResponJSON(objek) {
             closeConfirmDialog();
         });
 
-        // Kompresi 1280px dengan filter hitam-putih kontras tinggi agar unggahan ringan dan tanda silang terbaca tajam
-        function compressImage(file, maxWidth = 1280, quality = 0.82) {
+        // Filter pemindai dokumen: Hitam Putih (Grayscale) + Kontras Tinggi + Penajaman Tepi (Unsharp Mask)
+        function applyDocumentScanFilter(ctx, width, height) {
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const data = imgData.data;
+            const totalPixels = width * height;
+            const gray = new Uint8Array(totalPixels);
+            const histogram = new Uint32Array(256);
+
+            // 1. Konversi ke hitam putih & hitung distribusi kecerahan piksel
+            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+                const lum = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+                gray[p] = lum;
+                histogram[lum]++;
+            }
+
+            // 2. Kalibrasi titik hitam (tinta/pensil) & titik putih (kertas) secara adaptif
+            let acc = 0;
+            let blackPoint = 25;
+            let whitePoint = 215;
+            const lowTarget = Math.floor(totalPixels * 0.02);
+            const highTarget = Math.floor(totalPixels * 0.78);
+
+            for (let v = 0; v < 256; v++) {
+                acc += histogram[v];
+                if (acc <= lowTarget) blackPoint = v;
+                if (acc <= highTarget) whitePoint = v;
+            }
+
+            blackPoint = Math.min(85, Math.max(10, blackPoint));
+            whitePoint = Math.max(blackPoint + 75, Math.min(242, whitePoint));
+            const range = whitePoint - blackPoint;
+
+            // Kurva kontras tinggi agar latar kertas bersih putih & goresan pensil/pulpen pekat
+            const lut = new Uint8Array(256);
+            for (let v = 0; v < 256; v++) {
+                let norm = (v - blackPoint) / range;
+                if (norm <= 0) {
+                    lut[v] = 0;
+                } else if (norm >= 1) {
+                    lut[v] = 255;
+                } else {
+                    const contrasted = norm < 0.5
+                        ? 0.5 * Math.pow(norm * 2, 1.35)
+                        : 1 - 0.5 * Math.pow((1 - norm) * 2, 1.35);
+                    lut[v] = Math.max(0, Math.min(255, Math.round(contrasted * 255)));
+                }
+            }
+
+            for (let p = 0; p < totalPixels; p++) {
+                gray[p] = lut[gray[p]];
+            }
+
+            // 3. Pertajam tepi (Unsharp Mask 3x3) agar tanda silang & huruf kecil tajam
+            for (let y = 0; y < height; y++) {
+                const rowOffset = y * width;
+                for (let x = 0; x < width; x++) {
+                    const p = rowOffset + x;
+                    let sharpVal = gray[p];
+                    if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
+                        const neighborsAvg = (gray[p - 1] + gray[p + 1] + gray[p - width] + gray[p + width]) >> 2;
+                        sharpVal = (gray[p] << 1) - neighborsAvg;
+                        if (sharpVal < 0) sharpVal = 0;
+                        else if (sharpVal > 255) sharpVal = 255;
+                    }
+                    const di = p << 2;
+                    data[di] = sharpVal;
+                    data[di + 1] = sharpVal;
+                    data[di + 2] = sharpVal;
+                    data[di + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        // Kompresi ukuran optimal (maks 1280px, kualitas 0.72) + Hitam Putih Kontras Tajam
+        function compressImage(file, maxWidth = 1280, quality = 0.72) {
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
@@ -1409,11 +1484,13 @@ function buatResponJSON(objek) {
                         const canvas = document.createElement('canvas');
                         canvas.width = w;
                         canvas.height = h;
-                        const ctx = canvas.getContext('2d');
+                        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
                         ctx.fillStyle = '#FFFFFF';
                         ctx.fillRect(0, 0, w, h);
-                        ctx.filter = 'grayscale(100%) contrast(135%) brightness(105%)';
                         ctx.drawImage(img, 0, 0, w, h);
+                        applyDocumentScanFilter(ctx, w, h);
                         const dataUrl = canvas.toDataURL('image/jpeg', quality);
                         URL.revokeObjectURL(objectUrl);
                         resolve({
@@ -2179,23 +2256,23 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // UNGGAH FOTO KONTRAS TINGGI & PEMINDAIAN GEMINI FLASH CEPAT
+        // UNGGAH FOTO HD & PEMINDAIAN GEMINI 3.5 FLASH
         // =====================================================================
         async function handleStudentPhotoUpload(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
 
             try {
-                toast(`Mengoptimalkan ${files.length} foto kontras tinggi...`, 'info');
-                for (const f of files) {
-                    const item = await compressImage(f, 1280, 0.82);
-                    studentPhotos.push(item);
-                }
+                toast(`Memproses ${files.length} foto hitam putih kontras tajam...`, 'info');
+                const compressedItems = await Promise.all(
+                    files.map(f => compressImage(f, 1280, 0.72))
+                );
+                studentPhotos.push(...compressedItems);
                 activeStudentPhotoIdx = studentPhotos.length - 1;
                 studentZoom = 1;
                 studentRotate = 0;
                 renderStudentPhotoViewer();
-                toast(`${files.length} foto siap dipindai.`);
+                toast(`${files.length} foto hitam putih tajam berhasil dimuat.`);
             } catch (err) {
                 toast(err.message || 'Gagal memuat foto.', 'error');
             } finally {
@@ -2257,12 +2334,7 @@ function buatResponJSON(objek) {
                 throw new Error('Link perantara AI belum terpasang di kode HTML.');
             }
 
-            // Urutan model & konfigurasi agar tetap ngebut sekaligus tahan terhadap perbedaan versi proxy Apps Script
-            const attempts = [
-                { model: 'gemini-3.8-flash', fastNoThink: true },
-                { model: 'gemini-3.8-flash', fastNoThink: false },
-                { model: 'gemini-2.5-flash', fastNoThink: false }
-            ];
+            const modelsToTry = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 
             const parts = [{ text: prompt }];
             for (const p of photosArray) {
@@ -2274,26 +2346,21 @@ function buatResponJSON(objek) {
                 });
             }
 
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    temperature: 0.05
+                }
+            };
+
             let lastErr = null;
-            for (const attempt of attempts) {
+            for (const modelName of modelsToTry) {
                 try {
-                    const genConfig = {
-                        responseMimeType: 'application/json',
-                        temperature: 0.05
-                    };
-                    if (attempt.fastNoThink) {
-                        genConfig.thinkingConfig = { thinkingBudget: 0 };
-                    }
-
-                    const payload = {
-                        contents: [{ role: 'user', parts }],
-                        generationConfig: genConfig
-                    };
-
                     const res = await fetch(AI_PROXY_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ model: attempt.model, payload })
+                        body: JSON.stringify({ model: modelName, payload })
                     });
                     const json = await res.json();
                     if (json.error) {
@@ -2326,7 +2393,7 @@ function buatResponJSON(objek) {
             const prevLabel = label.textContent;
 
             btn.disabled = true;
-            label.textContent = `Memindai ${studentPhotos.length} Halaman...`;
+            label.textContent = `Memindai ${studentPhotos.length} Halaman HD dengan AI...`;
 
             try {
                 const subj = getCurrentSubject();
@@ -2342,14 +2409,11 @@ Struktur soal:
 - Bagian III Uraian: nomor ${pgCount + isianCount + 1} sampai ${pgCount + isianCount + uraianCount}, skor maksimal ${subj.uraianWeight} per soal. Kunci Uraian: ${JSON.stringify(subj.uraianKeys || {})}.
 
 ATURAN WAJIB PEMBACAAN PILIHAN GANDA:
-1. Periksa setiap nomor dari 1 hingga ${pgCount} secara berurutan. Baca murni dari tanda tinta atau pensil siswa pada foto, jangan menebak dari kunci jawaban.
-2. Siswa bisa menyilang langsung pada huruf a, b, c, d di naskah soal berkolom ganda atau menyilang pada tabel lembar jawab terpisah. Pastikan posisi tanda benar-benar milik nomor soal yang bersangkutan.
-3. Aturan coretan ralat: jika ada dua huruf ditandai pada satu nomor, huruf yang dicoret penuh, diarsir blok hitam, atau ditimpa garis mendatar adalah ralat yang dibatalkan; ambil huruf lain yang bertanda silang atau lingkaran bersih.
-4. Jika suatu nomor kosong tanpa tanda apa pun, isi dengan "".
-5. Jika tanda pada suatu nomor tampak samar, ganda tanpa ralat jelas, atau meragukan, masukkan nomor soal tersebut ke array "uncertainPg" agar guru mengeceknya secara manual.
-
-ATURAN PENILAIAN ISIAN & URAIAN:
-- Nilai berdasarkan kesamaan makna inti dengan kunci jawaban meski terdapat sedikit perbedaan ejaan tulisan tangan siswa.
+1. Periksa setiap nomor dari 1 hingga ${pgCount} secara berurutan. Jangan menebak berdasarkan kunci jawaban; baca murni dari tanda tinta atau pensil siswa pada foto!
+2. Siswa bisa menyilang langsung pada huruf a, b, c, d di lembar naskah soal yang sering terbagi dua kolom kiri-kanan, atau menyilang pada tabel kotak A, B, C, D terpisah. Pastikan posisi tanda silang, lingkaran, atau centang benar-benar tepat pada huruf pilihan di bawah nomor soal yang bersangkutan.
+3. Jika ada dua huruf yang ditandai pada satu nomor: tanda yang dicoret penuh, diarsir rapat, atau ditimpa garis tebal adalah ralat yang dibatalkan; ambil huruf lain yang bertanda silang atau lingkaran bersih.
+4. Jika suatu nomor tidak ada tanda pilihan sama sekali, isi dengan string kosong "".
+5. Jika tanda pada suatu nomor tampak samar, meragukan, atau ada coretan ralat yang membingungkan, masukkan nomor soal tersebut ke daftar array "uncertainPg" agar guru mengeceknya secara manual.
 
 Kembalikan HANYA JSON valid dengan format persis berikut:
 {
@@ -2429,7 +2493,7 @@ Kembalikan HANYA JSON valid dengan format persis berikut:
                 if (cekCount > 0) {
                     toast(`Pemindaian selesai! Ada ${cekCount} nomor PG bertanda kuning yang perlu dicek ulang.`, 'warning');
                 } else {
-                    toast('Pemindaian AI selesai! Silakan periksa sekilas lalu tekan Simpan Nilai Siswa.');
+                    toast('Pemindaian AI HD selesai! Silakan periksa sekilas lalu tekan Simpan Nilai Siswa.');
                 }
             } catch (err) {
                 toast('Gagal memindai AI: ' + (err.message || 'Coba foto lebih terang dan ulangi.'), 'error');
@@ -2654,11 +2718,11 @@ Kembalikan HANYA JSON valid dengan format persis berikut:
             if (files.length === 0) return;
 
             try {
-                toast(`Memuat ${files.length} foto kunci...`, 'info');
-                for (const f of files) {
-                    const item = await compressImage(f, 1280, 0.82);
-                    keyPhotos.push(item);
-                }
+                toast(`Memproses ${files.length} foto kunci hitam putih tajam...`, 'info');
+                const compressedItems = await Promise.all(
+                    files.map(f => compressImage(f, 1280, 0.72))
+                );
+                keyPhotos.push(...compressedItems);
                 renderKeyPhotoGrid();
                 toast(`${files.length} foto kunci siap diekstrak.`);
             } catch (err) {
