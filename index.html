@@ -44,13 +44,6 @@
             background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
             background-size: 16px 16px;
         }
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #059669;
-        }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #059669;
-        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
@@ -61,7 +54,6 @@
     <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
             <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-                <!-- Judul & Indikator Status Penyimpanan + Status Spreadsheet -->
                 <div class="flex items-start sm:items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shrink-0 mt-0.5 sm:mt-0">
                         <i data-lucide="file-check-2" class="w-6 h-6 text-emerald-200"></i>
@@ -70,7 +62,6 @@
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Koreksi Cepat SAS & Rekap Nilai</h1>
                         </div>
-                        <!-- Bar Indikator Status -->
                         <div class="flex flex-wrap items-center gap-1.5 mt-1">
                             <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-100 border border-emerald-400/30">
                                 <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -78,7 +69,7 @@
                             </span>
                             <span id="ai-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-100 border border-emerald-400/30">
                                 <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                                <span id="ai-status-text">AI Gemini: Siap Pakai</span>
+                                <span id="ai-status-text">AI Gemini 3.5 Flash HD: Siap</span>
                             </span>
                             <button type="button" id="sheet-status-badge" onclick="window.app.switchTab('spreadsheet')" title="Klik untuk atur koneksi Google Spreadsheet" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-300/40 transition cursor-pointer">
                                 <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
@@ -88,7 +79,7 @@
                     </div>
                 </div>
 
-                <!-- Navigasi 4 Tab Utama (Responsif HP & Laptop) -->
+                <!-- Navigasi 4 Tab Utama -->
                 <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-emerald-950/40 p-1 rounded-xl border border-emerald-400/20">
                     <button type="button" id="nav-tab-koreksi" onclick="window.app.switchTab('koreksi')" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-emerald-800 shadow-sm transition-all">
                         <i data-lucide="pen-square" class="w-4 h-4 shrink-0"></i>
@@ -131,7 +122,6 @@
                     </label>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
                         <select id="koreksi-subject-select" onchange="window.app.selectActiveSubject(this.value)" class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 bg-emerald-50/50 text-slate-900 font-extrabold text-sm focus:border-emerald-600 outline-none cursor-pointer">
-                            <!-- Diisi melalui JS -->
                         </select>
                         <span id="koreksi-subject-summary" class="text-xs font-medium text-slate-500">
                             PG: 20 soal (×1) • Isian: 10 soal (×2) • Uraian: 5 soal (×3) • Skor Maks: 55
@@ -150,7 +140,7 @@
                 </div>
             </div>
 
-            <!-- Grid 2 Kolom: Kiri (Unggah & Pratinjau Foto Siswa) & Kanan (Form Koreksi Per Soal) -->
+            <!-- Grid 2 Kolom -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
                 <!-- KOLOM KIRI: PINDAI MULTI-HALAMAN & PRATINJAU INTERAKTIF -->
@@ -159,13 +149,12 @@
                         <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                             <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                                 <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
-                                <span>Lembar Jawaban Siswa (Foto)</span>
+                                <span>Lembar Jawaban Siswa (Foto HD)</span>
                             </h2>
                             <span id="student-img-count" class="text-xs font-bold bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-lg">0 Halaman</span>
                         </div>
 
                         <div class="p-3.5 space-y-3">
-                            <!-- Tombol Unggah Galeri Multi-Gambar & Kamera (Ramah HP) -->
                             <div class="grid grid-cols-2 gap-2.5">
                                 <label for="student-gallery-input" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition active:scale-[0.98]">
                                     <i data-lucide="images" class="w-4 h-4 text-emerald-600"></i>
@@ -180,7 +169,6 @@
                                 <input type="file" id="student-camera-input" accept="image/*" capture="environment" class="sr-only" onchange="window.app.handleStudentPhotoUpload(event)">
                             </div>
 
-                            <!-- Navigasi Thumbnail Hal. 1, Hal. 2, dst -->
                             <div id="student-thumbs-wrapper" class="hidden space-y-1.5">
                                 <div class="flex items-center justify-between">
                                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Halaman Terunggah:</span>
@@ -189,26 +177,22 @@
                                         <span>Hapus Semua</span>
                                     </button>
                                 </div>
-                                <div id="student-thumbs-list" class="flex gap-2 overflow-x-auto pb-1">
-                                    <!-- Daftar foto mini via JS -->
-                                </div>
+                                <div id="student-thumbs-list" class="flex gap-2 overflow-x-auto pb-1"></div>
                             </div>
 
-                            <!-- Area Pratinjau Gambar -->
                             <div class="relative rounded-xl border-2 border-dashed border-slate-200 preview-grid-bg min-h-[260px] sm:min-h-[340px] flex flex-col items-center justify-center overflow-hidden">
                                 <div id="student-preview-placeholder" class="text-center p-6">
                                     <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2.5">
                                         <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-xs sm:text-sm font-bold text-slate-700">Unggah 1 atau beberapa halaman jawaban</p>
-                                    <p class="text-[11px] text-slate-400 mt-1">Bisa pilih halaman depan & belakang sekaligus dari galeri atau langsung foto lewat kamera.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">Foto diproses dalam resolusi tinggi agar tanda silang kecil pada Pilihan Ganda terbaca tajam.</p>
                                 </div>
 
                                 <div id="student-preview-stage" class="hidden w-full h-[330px] sm:h-[380px] overflow-auto flex items-center justify-center p-2">
                                     <img id="student-preview-img" src="" alt="Pratinjau Lembar Siswa" class="max-w-full max-h-full object-contain transition-transform duration-200 origin-center rounded-lg shadow">
                                 </div>
 
-                                <!-- Kontrol Perbesar, Perkecil, Atur Ulang & Putar -->
                                 <div id="student-preview-toolbar" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 z-10">
                                     <button type="button" onclick="window.app.adjustStudentZoom(-0.25)" title="Perkecil Gambar" class="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center">
                                         <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
@@ -225,7 +209,6 @@
                                 </div>
                             </div>
 
-                            <!-- Tombol Koreksi Otomatis AI -->
                             <button type="button" id="btn-ai-scan-student" onclick="window.app.scanStudentSheetsWithAI()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60">
                                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                                 <span id="btn-ai-scan-student-label">Koreksi Otomatis AI (Semua Halaman)</span>
@@ -272,7 +255,7 @@
                                     <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">I</span>
                                     <span>Pilihan Ganda</span>
                                 </h3>
-                                <p class="text-xs text-slate-500 mt-0.5">Ketuk huruf A/B/C/D sesuai jawaban siswa (Hijau = Benar, Merah = Salah).</p>
+                                <p class="text-xs text-slate-500 mt-0.5">Hijau = Benar • Merah = Salah • Kuning = Perlu dicek ulang.</p>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="window.app.setAllPGCorrect()" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
@@ -284,9 +267,7 @@
                                 </button>
                             </div>
                         </div>
-                        <div id="koreksi-pg-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <!-- Grid PG via JS -->
-                        </div>
+                        <div id="koreksi-pg-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                     </div>
 
                     <!-- Bagian II: Isian Singkat -->
@@ -304,9 +285,7 @@
                                 <span>Skor Penuh Semua</span>
                             </button>
                         </div>
-                        <div id="koreksi-isian-list" class="space-y-3">
-                            <!-- Daftar Isian via JS -->
-                        </div>
+                        <div id="koreksi-isian-list" class="space-y-3"></div>
                     </div>
 
                     <!-- Bagian III: Uraian -->
@@ -324,9 +303,7 @@
                                 <span>Skor Penuh Semua</span>
                             </button>
                         </div>
-                        <div id="koreksi-uraian-list" class="space-y-3">
-                            <!-- Daftar Uraian via JS -->
-                        </div>
+                        <div id="koreksi-uraian-list" class="space-y-3"></div>
                     </div>
 
                     <!-- Panel Skor Langsung & Simpan Nilai Siswa -->
@@ -358,7 +335,6 @@
                             </div>
                         </div>
 
-                        <!-- Pilihan Kirim Otomatis ke Google Spreadsheet -->
                         <div class="bg-emerald-950/50 rounded-xl px-3.5 py-2.5 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <label class="flex items-center gap-2.5 cursor-pointer select-none">
                                 <input type="checkbox" id="koreksi-auto-sheet-checkbox" onchange="window.app.toggleAutoSendSheet(this.checked)" class="w-4 h-4 rounded accent-emerald-400 cursor-pointer shrink-0">
@@ -389,7 +365,6 @@
              TAB 2: REKAP NILAI & SINKRON SPREADSHEET
         ================================================================== -->
         <section id="tab-view-rekap" class="hidden space-y-5">
-            <!-- Kartu Statistik -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
                     <div class="flex items-center justify-between">
@@ -429,13 +404,10 @@
                 </div>
             </div>
 
-            <!-- Filter, Pencarian, Kirim Semua ke Spreadsheet, Ekspor & Tabel Nilai -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-                        <select id="rekap-subject-filter" onchange="window.app.renderRekapView()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 focus:border-emerald-500 outline-none">
-                            <!-- Diisi via JS -->
-                        </select>
+                        <select id="rekap-subject-filter" onchange="window.app.renderRekapView()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-slate-50 focus:border-emerald-500 outline-none"></select>
                         <div class="relative flex-1 max-w-md">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                             <input type="text" id="rekap-search-box" oninput="window.app.renderRekapView()" placeholder="Cari nama siswa atau nomor absen..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-emerald-500 outline-none">
@@ -474,9 +446,7 @@
                                 <th class="py-3 px-3 text-center w-32">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="rekap-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
-                            <!-- Diisi via JS -->
-                        </tbody>
+                        <tbody id="rekap-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                     </table>
                 </div>
             </div>
@@ -488,10 +458,7 @@
         <section id="tab-view-mapel" class="hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-                <!-- KOLOM KIRI: TAMBAH MAPEL BARU, DAFTAR MAPEL & CADANGAN DATA -->
                 <div class="lg:col-span-4 space-y-4">
-
-                    <!-- Form "+ Tambah Mapel Baru" -->
                     <div class="bg-white rounded-2xl border-2 border-emerald-200 p-4 shadow-sm space-y-3">
                         <h3 class="font-extrabold text-sm text-emerald-900 flex items-center gap-2">
                             <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-600"></i>
@@ -534,7 +501,6 @@
                         </div>
                     </div>
 
-                    <!-- Daftar Mata Pelajaran Tersimpan -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
@@ -543,12 +509,9 @@
                             </h3>
                             <span id="total-subjects-badge" class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-lg">1 Mapel</span>
                         </div>
-                        <div id="subjects-card-list" class="space-y-2">
-                            <!-- Diisi via JS -->
-                        </div>
+                        <div id="subjects-card-list" class="space-y-2"></div>
                     </div>
 
-                    <!-- Cadangan & Pemulihan Data (JSON) Ramah HP -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
                         <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
                             <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i>
@@ -568,10 +531,7 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN: EKSTRAK KUNCI AI & EDITOR LENGKAP MAPEL TERPILIH -->
                 <div class="lg:col-span-8 space-y-5">
-
-                    <!-- Kotak Ekstrak Kunci Jawaban dari Foto Multi-Halaman -->
                     <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3">
                         <div>
                             <h3 class="font-extrabold text-sm text-emerald-950 flex items-center gap-2">
@@ -600,9 +560,7 @@
                             </button>
                         </div>
 
-                        <div id="key-photos-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                            <!-- Foto mini kunci via JS -->
-                        </div>
+                        <div id="key-photos-grid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
 
                         <button type="button" id="btn-extract-key-ai" onclick="window.app.extractKeyWithAI()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60">
                             <i data-lucide="bot" class="w-4 h-4"></i>
@@ -610,7 +568,6 @@
                         </button>
                     </div>
 
-                    <!-- Editor Lengkap Kunci Jawaban Mapel Terpilih -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                             <div>
@@ -628,7 +585,6 @@
                             </div>
                         </div>
 
-                        <!-- Pengaturan Nama, Kelas & Jumlah/Bobot Soal -->
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div class="sm:col-span-8">
                                 <label for="ed-name" class="block text-xs font-bold text-slate-600 mb-1">Nama Mata Pelajaran</label>
@@ -684,19 +640,16 @@
                             </div>
                         </div>
 
-                        <!-- Kunci PG -->
                         <div id="ed-pg-section" class="space-y-2">
                             <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Kunci Jawaban Pilihan Ganda</h4>
                             <div id="ed-pg-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2"></div>
                         </div>
 
-                        <!-- Kunci Isian -->
                         <div id="ed-isian-section" class="space-y-2">
                             <h4 class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Kunci Jawaban Isian Singkat</h4>
                             <div id="ed-isian-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                         </div>
 
-                        <!-- Kunci Uraian -->
                         <div id="ed-uraian-section" class="space-y-2">
                             <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-800">Kunci Jawaban / Pedoman Uraian</h4>
                             <div id="ed-uraian-list" class="space-y-2.5"></div>
@@ -707,11 +660,9 @@
         </section>
 
         <!-- =================================================================
-             TAB 4: PENGATURAN GOOGLE SPREADSHEET (100% BAHASA INDONESIA)
+             TAB 4: PENGATURAN GOOGLE SPREADSHEET
         ================================================================== -->
         <section id="tab-view-spreadsheet" class="hidden space-y-5">
-
-            <!-- Banner Status Koneksi Spreadsheet -->
             <div id="sheet-banner-status" class="rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-start gap-3">
                     <div id="sheet-banner-icon-wrap" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
@@ -731,8 +682,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-                <!-- BAGIAN A: FORM KONEKSI SPREADSHEET -->
                 <div class="lg:col-span-5 space-y-5">
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                         <div class="pb-3 border-b border-slate-100">
@@ -757,10 +706,8 @@
                                     Link Google Spreadsheet Anda (Opsional)
                                 </label>
                                 <input type="url" id="input-spreadsheet-url" placeholder="https://docs.google.com/spreadsheets/d/......" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-xs sm:text-sm font-medium outline-none">
-                                <p class="text-[11px] text-slate-500 mt-1">Jika diisi, tombol cepat <strong>"Buka Spreadsheet"</strong> akan muncul di layar koreksi & rekap nilai.</p>
                             </div>
 
-                            <!-- Sakelar Kirim Otomatis -->
                             <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
                                 <div>
                                     <span class="block text-xs font-extrabold text-emerald-950">Kirim Otomatis Setiap Kali Klik Simpan Nilai</span>
@@ -772,7 +719,6 @@
                                 </label>
                             </div>
 
-                            <!-- Tombol Simpan & Tes Koneksi -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                                 <button type="button" onclick="window.app.saveSpreadsheetSettings()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
                                     <i data-lucide="save" class="w-4 h-4"></i>
@@ -784,7 +730,6 @@
                                 </button>
                             </div>
 
-                            <!-- Hasil Tes Koneksi -->
                             <div id="sheet-test-result-box" class="hidden p-3 rounded-xl text-xs font-semibold leading-relaxed"></div>
 
                             <div class="pt-1 border-t border-slate-100 flex justify-end">
@@ -796,14 +741,12 @@
                         </div>
                     </div>
 
-                    <!-- BAGIAN C: PANDUAN 6 LANGKAH MUDAH BAHASA INDONESIA -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                         <div class="pb-3 border-b border-slate-100">
                             <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
                                 <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center">C</span>
-                                <span>Panduan 6 Langkah Mudah (Anti-Bingung)</span>
+                                <span>Panduan 6 Langkah Mudah</span>
                             </h3>
-                            <p class="text-xs text-slate-500 mt-1">Padanan kata bahasa Inggris ditulis dalam tanda kurung agar mudah dicocokkan dengan layar HP/laptop Anda.</p>
                         </div>
 
                         <ol class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -811,52 +754,48 @@
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
                                 <div>
                                     <strong class="text-slate-900">Buat File Google Spreadsheet Baru</strong><br>
-                                    Buka situs <strong>sheets.google.com</strong> (disarankan lewat browser Chrome di laptop atau HP mode situs desktop), klik <strong>Kosong (Blank)</strong>, lalu beri nama file misalnya <em>"Rekap Nilai SAS Kelas 5"</em>.
+                                    Buka <strong>sheets.google.com</strong>, klik <strong>Kosong</strong>, lalu beri nama file.
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
                                 <div>
                                     <strong class="text-slate-900">Buka Menu Apps Script</strong><br>
-                                    Di menu bagian atas Google Spreadsheet, klik <strong>Ekstensi (Extensions)</strong>, lalu klik <strong>Apps Script</strong>. Tab baru akan terbuka.
+                                    Klik menu <strong>Ekstensi</strong> lalu pilih <strong>Apps Script</strong>.
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
                                 <div>
-                                    <strong class="text-slate-900">Hapus Kode Lama & Tempel Kode Siap Pakai</strong><br>
-                                    Hapus semua tulisan bawaan yang ada di layar kode. Klik tombol hijau <strong>"Salin Kode Script"</strong> di sebelah kanan/bawah ini, lalu <strong>Tempel (Paste)</strong> ke layar Apps Script. Setelah itu klik ikon <strong>Simpan (Save / gambar disket)</strong>.
+                                    <strong class="text-slate-900">Tempel Kode & Simpan</strong><br>
+                                    Hapus kode bawaan, tekan <strong>Salin Kode Script</strong>, tempelkan ke layar Apps Script, lalu klik ikon <strong>Simpan</strong>.
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">4</span>
                                 <div>
-                                    <strong class="text-slate-900">Terbitkan Sebagai Aplikasi Web</strong><br>
-                                    Klik tombol biru <strong>Terapkan (Deploy)</strong> di pojok kanan atas, lalu pilih <strong>Deployment baru (New deployment)</strong>. Klik ikon roda gigi di samping <em>Pilih jenis (Select type)</em>, lalu pilih <strong>Aplikasi web (Web app)</strong>.
+                                    <strong class="text-slate-900">Terapkan Sebagai Aplikasi Web</strong><br>
+                                    Klik <strong>Terapkan</strong> → <strong>Deployment baru</strong> → pilih jenis <strong>Aplikasi web</strong>.
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">5</span>
                                 <div>
-                                    <strong class="text-slate-900">Atur Izin Akses Menjadi "Siapa saja"</strong><br>
-                                    Pada bagian <strong>Yang memiliki akses (Who has access)</strong>, ubah pilihannya menjadi <strong>Siapa saja (Anyone)</strong>, lalu klik tombol <strong>Terapkan (Deploy)</strong>.<br>
-                                    <span class="inline-block mt-1 text-[11px] bg-amber-100 text-amber-950 px-2 py-1 rounded-lg">
-                                        Jika muncul layar peringatan Google: klik <strong>Izinkan akses (Authorize access)</strong> → pilih akun Gmail Anda → klik <strong>Lanjutan (Advanced)</strong> → klik <strong>Buka proyek ... tidak aman (Go to ... unsafe)</strong> → klik <strong>Izinkan (Allow)</strong>. Ini aman karena script milik Anda sendiri.
-                                    </span>
+                                    <strong class="text-slate-900">Ubah Akses ke "Siapa saja"</strong><br>
+                                    Pada bagian <strong>Yang memiliki akses</strong> pilih <strong>Siapa saja</strong>, lalu klik <strong>Terapkan</strong> dan izinkan akses akun Google Anda.
                                 </div>
                             </li>
                             <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                                 <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">6</span>
                                 <div>
-                                    <strong class="text-emerald-950">Salin Link & Tempel di Aplikasi Ini</strong><br>
-                                    Klik tombol <strong>Salin (Copy)</strong> pada bagian <strong>URL Aplikasi web (Web app URL)</strong> yang berakhiran <code>/exec</code>. Tempelkan link tersebut ke kolom di <strong>Bagian A</strong> di atas, klik <strong>Simpan Pengaturan</strong>, lalu tekan <strong>Tes Koneksi Sekarang</strong>. Selesai!
+                                    <strong class="text-emerald-950">Salin Link & Tempel di Bagian A</strong><br>
+                                    Salin URL Aplikasi web yang berakhiran <code>/exec</code>, tempel di kolom Bagian A, klik <strong>Simpan Pengaturan</strong>, lalu tekan <strong>Tes Koneksi Sekarang</strong>.
                                 </div>
                             </li>
                         </ol>
                     </div>
                 </div>
 
-                <!-- BAGIAN B: KODE GOOGLE APPS SCRIPT SIAP SALIN -->
                 <div class="lg:col-span-7 space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -873,23 +812,6 @@
                             </button>
                         </div>
 
-                        <!-- Fitur Otomatis dalam Script -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                                <span><strong>Tab Otomatis:</strong> Tiap mata pelajaran dibuatkan lembar (sheet) terpisah secara otomatis.</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 flex items-start gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
-                                <span><strong>Anti Dobel:</strong> Jika nilai siswa diubah lalu disimpan lagi, baris lama otomatis diperbarui.</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 flex items-start gap-2">
-                                <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-700 shrink-0 mt-0.5"></i>
-                                <span><strong>Sinkron Massal:</strong> Mendukung kirim seluruh daftar nilai sekaligus agar urut & rapi.</span>
-                            </div>
-                        </div>
-
-                        <!-- Area Teks Kode Script -->
                         <div class="relative">
                             <textarea id="apps-script-code-box" rows="24" readonly class="w-full p-4 rounded-2xl border border-slate-800 bg-slate-900 text-emerald-300 font-mono text-[11px] sm:text-xs leading-relaxed outline-none select-all"></textarea>
                         </div>
@@ -906,7 +828,7 @@
     </main>
 
     <!-- =====================================================================
-         MODAL EKSPOR & SALIN CEPAT REKAP NILAI (RAMAH HP)
+         MODAL EKSPOR & SALIN CEPAT REKAP NILAI
     ====================================================================== -->
     <div id="export-rekap-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -916,7 +838,7 @@
                         <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-200"></i>
                     </div>
                     <div>
-                        <h3 class="font-extrabold text-sm sm:text-base leading-tight">Ekspor & Salin Rekap Nilai (Ramah HP)</h3>
+                        <h3 class="font-extrabold text-sm sm:text-base leading-tight">Ekspor & Salin Rekap Nilai</h3>
                         <p id="export-modal-subtitle" class="text-xs text-emerald-100/90">Pendidikan Pancasila</p>
                     </div>
                 </div>
@@ -926,22 +848,15 @@
             </div>
 
             <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed flex items-start gap-2.5">
-                    <i data-lucide="smartphone" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-                    <div>
-                        <strong>Tips Jika Berkas Tidak Muncul di HP:</strong> Gunakan tombol <strong>Salin Tabel</strong> di bawah, lalu buka aplikasi <strong>Excel / WPS Office / Google Sheets</strong> di HP Anda dan tekan <strong>Tempel (Paste)</strong>—seluruh kolom akan otomatis rapi!
-                    </div>
-                </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button type="button" onclick="window.app.copyRekapTSV()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
                         <i data-lucide="clipboard-copy" class="w-4 h-4 shrink-0"></i>
-                        <span>Salin Tabel (Excel / Sheets)</span>
+                        <span>Salin Tabel Excel / Sheets</span>
                     </button>
 
                     <button type="button" onclick="window.app.copyRekapWhatsApp()" class="py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-teal-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
                         <i data-lucide="message-square-share" class="w-4 h-4 shrink-0"></i>
-                        <span>Salin Laporan (WhatsApp)</span>
+                        <span>Salin Laporan WhatsApp</span>
                     </button>
                 </div>
 
@@ -959,7 +874,7 @@
                         </button>
                         <button type="button" onclick="window.app.triggerCsvFileDownload()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                            <span>Unduh Berkas (.csv)</span>
+                            <span>Unduh Berkas CSV</span>
                         </button>
                     </div>
                 </div>
@@ -968,7 +883,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL CADANGAN DATA (JSON) RAMAH HP
+         MODAL CADANGAN DATA
     ====================================================================== -->
     <div id="backup-json-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -988,10 +903,6 @@
             </div>
 
             <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    Jika unduhan berkas diblokir di HP Anda, tekan <strong>Salin Kode Cadangan</strong> di bawah lalu tempelkan di aplikasi Catatan HP atau kirim ke WhatsApp Anda sendiri.
-                </p>
-
                 <textarea id="backup-json-textarea" rows="8" readonly class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-mono text-[11px] text-slate-700 focus:border-amber-500 outline-none select-all"></textarea>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1001,7 +912,7 @@
                     </button>
                     <button type="button" onclick="window.app.triggerJsonFileDownload()" class="py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Unduh Berkas (.json)</span>
+                        <span>Unduh Berkas Cadangan</span>
                     </button>
                 </div>
             </div>
@@ -1009,7 +920,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL PULIHKAN DATA (PILIH BERKAS ATAU TEMPEL KODE CADANGAN)
+         MODAL PULIHKAN DATA
     ====================================================================== -->
     <div id="restore-json-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -1020,7 +931,7 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-sm sm:text-base leading-tight">Pulihkan Data Cadangan</h3>
-                        <p class="text-xs text-blue-100">Unggah berkas .json atau tempel kode cadangan dari catatan HP</p>
+                        <p class="text-xs text-blue-100">Unggah berkas cadangan atau tempel kode cadangan</p>
                     </div>
                 </div>
                 <button type="button" onclick="window.app.closeModal('restore-json-modal')" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
@@ -1032,13 +943,13 @@
                 <div>
                     <label for="restore-json-file-input" class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold text-xs flex items-center justify-center gap-2 transition">
                         <i data-lucide="folder-open" class="w-4 h-4"></i>
-                        <span>Pilih Berkas Cadangan (.json) dari Perangkat</span>
+                        <span>Pilih Berkas Cadangan dari Perangkat</span>
                     </label>
                     <input type="file" id="restore-json-file-input" accept=".json,application/json" class="sr-only" onchange="window.app.handleRestoreFileSelected(event)">
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="restore-json-textarea" class="block text-xs font-bold text-slate-700">Atau Tempel (Paste) Kode Cadangan di Sini:</label>
+                    <label for="restore-json-textarea" class="block text-xs font-bold text-slate-700">Atau Tempel Kode Cadangan di Sini:</label>
                     <textarea id="restore-json-textarea" rows="6" placeholder='{"app":"Koreksi_SAS_MultiMapel", ...}' class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 font-mono text-[11px] text-slate-700 focus:border-blue-500 outline-none"></textarea>
                 </div>
 
@@ -1051,7 +962,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL KONFIRMASI KUSTOM (PENGGANTI DIALOG BROWSER)
+         MODAL KONFIRMASI KUSTOM
     ====================================================================== -->
     <div id="confirm-dialog" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
@@ -1075,21 +986,15 @@
     <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- =====================================================================
-         SCRIPT UTAMA: PENYIMPANAN HYBRID + GEMINI AI VISION + GOOGLE SPREADSHEET
+         SCRIPT UTAMA: PENYIMPANAN HYBRID + GEMINI 3.5 FLASH HD + SPREADSHEET
     ====================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // =====================================================================
-        // LINK PERANTARA AI GEMINI (GOOGLE APPS SCRIPT PROXY)
-        // =====================================================================
         const AI_PROXY_URL = "https://script.google.com/macros/s/AKfycbwEc49ZcnbktyzCwGwqrw8s5bKTluBApDD6x-KdAdp3tFduGc236YZ5l-liw2bAot6e-g/exec";
 
-        // =====================================================================
-        // 1. PRESET BAWAAN: PENDIDIKAN PANCASILA (KELAS 5 MI)
-        // =====================================================================
         const PRESET_PANCASILA = {
             id: 'preset_pancasila_5mi',
             name: 'Pendidikan Pancasila',
@@ -1128,12 +1033,9 @@
             updatedAt: 1
         };
 
-        // =====================================================================
-        // 2. KODE GOOGLE APPS SCRIPT SIAP SALIN (Code.gs)
-        // =====================================================================
         const GOOGLE_APPS_SCRIPT_CODE = `// ====================================================================
 // KODE PENGHUBUNG KOREKSI CEPAT SAS -> GOOGLE SPREADSHEET
-// Salin seluruh kode ini ke Ekstensi (Extensions) -> Apps Script
+// Salin seluruh kode ini ke Ekstensi -> Apps Script
 // ====================================================================
 
 const JUDUL_KOLOM = [
@@ -1151,7 +1053,6 @@ const JUDUL_KOLOM = [
   'ID Data'
 ];
 
-// Menjawab pengecekan jika alamat script dibuka di browser
 function doGet() {
   return buatResponJSON({
     status: 'sukses',
@@ -1159,7 +1060,6 @@ function doGet() {
   });
 }
 
-// Menerima kiriman nilai dari aplikasi web
 function doPost(e) {
   const kunci = LockService.getScriptLock();
   try {
@@ -1172,7 +1072,6 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     const aksi = data.action || 'save_one';
 
-    // 1. Uji coba koneksi
     if (aksi === 'test') {
       return buatResponJSON({
         status: 'sukses',
@@ -1183,7 +1082,6 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const namaMapel = bersihkanNamaLembar(data.subjectName || 'Rekap Nilai SAS');
 
-    // 2. Simpan atau perbarui 1 siswa (anti-dobel berdasarkan ID Data)
     if (aksi === 'save_one' && data.record) {
       const sheet = siapkanLembar(ss, namaMapel);
       const r = data.record;
@@ -1234,7 +1132,6 @@ function doPost(e) {
       });
     }
 
-    // 3. Sinkronisasi / kirim semua nilai mapel sekaligus agar rapi & urut
     if (aksi === 'sync_all' && Array.isArray(data.records)) {
       const sheet = siapkanLembar(ss, namaMapel);
       const barisTerakhir = sheet.getLastRow();
@@ -1279,7 +1176,6 @@ function doPost(e) {
   }
 }
 
-// Membuat atau mengambil lembar (tab) sesuai nama mata pelajaran
 function siapkanLembar(ss, namaLembar) {
   let sheet = ss.getSheetByName(namaLembar);
   if (!sheet) {
@@ -1335,7 +1231,6 @@ function buatResponJSON(objek) {
 
         const LS_STORAGE_KEY = 'sas_grader_spreadsheet_state_v6';
 
-        // State Global Aplikasi
         let appData = {
             subjects: { [PRESET_PANCASILA.id]: JSON.parse(JSON.stringify(PRESET_PANCASILA)) },
             deletedSubjectIds: {},
@@ -1349,24 +1244,22 @@ function buatResponJSON(objek) {
             }
         };
 
-        // State Sesi Koreksi Aktif
         let sessionForm = {
             editingId: null,
             pgAns: {},
+            pgUncertain: new Set(),
             isianAns: {},
             isianScores: {},
             uraianAns: {},
             uraianScores: {}
         };
 
-        // State Gambar Multi-Halaman
         let studentPhotos = [];
         let activeStudentPhotoIdx = 0;
         let studentZoom = 1;
         let studentRotate = 0;
         let keyPhotos = [];
 
-        // State Penyimpanan Cloud
         let firestoreDb = null;
         let firebaseAuth = null;
         let currentUser = null;
@@ -1374,9 +1267,6 @@ function buatResponJSON(objek) {
         let isApplyingRemoteSnapshot = false;
         let confirmCallback = null;
 
-        // =====================================================================
-        // 3. UTILITAS UI, IKON, PAPAN KLIP & KOMPRESI GAMBAR
-        // =====================================================================
         function refreshIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
                 window.lucide.createIcons();
@@ -1494,7 +1384,8 @@ function buatResponJSON(objek) {
             closeConfirmDialog();
         });
 
-        function compressImage(file, maxWidth = 1350, quality = 0.8) {
+        // Kompresi resolusi tinggi (2048px, kualitas 0.9) agar tanda silang tipis terbaca tajam
+        function compressImage(file, maxWidth = 2048, quality = 0.9) {
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
@@ -1539,7 +1430,7 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // 4. PENYIMPANAN HYBRID (CLOUD + PERANGKAT LOKAL)
+        // PENYIMPANAN HYBRID (CLOUD + PERANGKAT LOKAL)
         // =====================================================================
         function setSyncBadge(status) {
             const dot = document.getElementById('sync-status-dot');
@@ -1551,7 +1442,7 @@ function buatResponJSON(objek) {
                 text.textContent = 'Menyimpan...';
             } else if (status === 'cloud') {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                text.textContent = 'Tersimpan (Cloud)';
+                text.textContent = 'Tersimpan di Cloud';
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-sky-400';
                 text.textContent = 'Tersimpan di Browser';
@@ -1746,7 +1637,7 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // 5. INTEGRASI LANGSUNG KE GOOGLE SPREADSHEET (APPS SCRIPT)
+        // INTEGRASI LANGSUNG KE GOOGLE SPREADSHEET
         // =====================================================================
         function isSpreadsheetConnected() {
             const url = (appData.sheetSettings?.scriptUrl || '').trim();
@@ -1759,7 +1650,7 @@ function buatResponJSON(objek) {
             if (cleaned.includes('docs.google.com/spreadsheets')) {
                 return {
                     ok: false,
-                    msg: 'Link yang ditempel adalah link Google Spreadsheet biasa, bukan link Aplikasi Web Apps Script. Ikuti langkah 2–6 di bawah untuk mendapatkan link yang berakhiran /exec.'
+                    msg: 'Link yang ditempel adalah link Google Spreadsheet biasa, bukan link Aplikasi Web Apps Script.'
                 };
             }
             if (!cleaned.startsWith('https://script.google.com/')) {
@@ -1771,7 +1662,7 @@ function buatResponJSON(objek) {
             if (cleaned.endsWith('/dev')) {
                 return {
                     ok: false,
-                    msg: 'Link masih berakhiran /dev (uji coba). Pastikan Anda menyalin URL Aplikasi Web yang berakhiran /exec.'
+                    msg: 'Link masih berakhiran /dev. Salin URL Aplikasi Web yang berakhiran /exec.'
                 };
             }
             return { ok: true, url: cleaned };
@@ -1803,7 +1694,7 @@ function buatResponJSON(objek) {
                     if (text.includes('ServiceLogin') || text.includes('accounts.google.com')) {
                         return {
                             ok: false,
-                            msg: 'Akses ditolak Google. Pastikan di langkah 5 bagian "Yang memiliki akses (Who has access)" sudah diubah menjadi "Siapa saja (Anyone)".'
+                            msg: 'Akses ditolak Google. Pastikan bagian "Yang memiliki akses" diatur menjadi "Siapa saja".'
                         };
                     }
                     return { ok: true, verified: false, msg: 'Permintaan terkirim ke Google Spreadsheet.' };
@@ -1819,7 +1710,7 @@ function buatResponJSON(objek) {
                     return {
                         ok: true,
                         verified: false,
-                        msg: 'Data terkirim ke Google Spreadsheet! (Periksa langsung lembar Spreadsheet Anda untuk melihat baris terbaru).'
+                        msg: 'Data terkirim ke Google Spreadsheet!'
                     };
                 } catch (err2) {
                     return {
@@ -1893,8 +1784,8 @@ function buatResponJSON(objek) {
                 bannerTitle.textContent = 'Google Spreadsheet Sudah Terhubung!';
                 bannerDesc.className = 'text-xs sm:text-sm text-emerald-900/85 mt-0.5 leading-relaxed';
                 bannerDesc.textContent = settings.autoSend !== false
-                    ? 'Pengiriman otomatis AKTIF. Setiap kali Anda menekan "Simpan Nilai Siswa", baris nilai langsung masuk ke lembar mata pelajaran di Google Spreadsheet.'
-                    : 'Koneksi tersimpan. Pengiriman otomatis sedang dimatikan — Anda tetap bisa mengirim nilai dari tab Rekap Nilai.';
+                    ? 'Pengiriman otomatis aktif. Setiap kali Anda menekan Simpan Nilai Siswa, baris nilai langsung masuk ke lembar mata pelajaran di Google Spreadsheet.'
+                    : 'Koneksi tersimpan. Pengiriman otomatis sedang dimatikan.';
             } else {
                 banner.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
                 iconWrap.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
@@ -1944,9 +1835,9 @@ function buatResponJSON(objek) {
             renderAll();
 
             if (rawScriptUrl) {
-                toast('Pengaturan Google Spreadsheet tersimpan! Silakan klik "Tes Koneksi Sekarang".');
+                toast('Pengaturan Google Spreadsheet tersimpan! Silakan klik Tes Koneksi Sekarang.');
             } else {
-                toast('Pengaturan diperbarui (link Spreadsheet dikosongkan).', 'info');
+                toast('Pengaturan diperbarui.', 'info');
             }
         }
 
@@ -1990,7 +1881,7 @@ function buatResponJSON(objek) {
             const prevLabel = label.textContent;
             btn.disabled = true;
             label.textContent = 'Menguji Koneksi...';
-            showSheetTestBox('Sedang menghubungi Google Spreadsheet Anda, mohon tunggu sebentar...', 'info');
+            showSheetTestBox('Sedang menghubungi Google Spreadsheet Anda...', 'info');
 
             const res = await sendPayloadToGoogleSheet({ action: 'test', waktu: Date.now() });
 
@@ -2013,7 +1904,7 @@ function buatResponJSON(objek) {
             }
             showConfirmDialog(
                 'Putuskan Koneksi Spreadsheet?',
-                'Link Google Apps Script akan dihapus dari aplikasi ini. Data nilai yang sudah ada di aplikasi maupun di Google Spreadsheet TIDAK akan terhapus.',
+                'Link Google Apps Script akan dihapus dari aplikasi ini. Data nilai di Google Spreadsheet tidak akan terhapus.',
                 async () => {
                     appData.sheetSettings = {
                         scriptUrl: '',
@@ -2033,7 +1924,7 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // 6. LOGIKA PERHITUNGAN NILAI & HELPER MAPEL AKTIF
+        // LOGIKA PERHITUNGAN NILAI & HELPER MAPEL AKTIF
         // =====================================================================
         function getCurrentSubject() {
             if (!appData.subjects[appData.activeSubjectId]) {
@@ -2116,7 +2007,7 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // 7. RENDER TAB 1: KOREKSI SISWA (EDIT POIN PER SOAL)
+        // RENDER TAB 1: KOREKSI SISWA
         // =====================================================================
         function renderKoreksiTab() {
             const subj = getCurrentSubject();
@@ -2139,12 +2030,16 @@ function buatResponJSON(objek) {
                 for (let i = 1; i <= pgCount; i++) {
                     const key = (subj.pgKeys?.[i] || '').toUpperCase();
                     const ans = (sessionForm.pgAns[i] || '').toUpperCase();
+                    const isUncertain = sessionForm.pgUncertain && sessionForm.pgUncertain.has(i);
                     const isBenar = ans && key && ans === key;
                     const isSalah = ans && key && ans !== key;
 
                     let boxClass = 'bg-slate-50/70 border-slate-200';
                     let statusTag = `<span class="text-[11px] font-bold text-slate-400">Kunci: ${key || '-'}</span>`;
-                    if (isBenar) {
+                    if (isUncertain) {
+                        boxClass = 'bg-amber-50 border-amber-400 ring-1 ring-amber-300';
+                        statusTag = `<span class="text-[11px] font-extrabold text-amber-700">⚠ Cek (${key || '-'})</span>`;
+                    } else if (isBenar) {
                         boxClass = 'bg-emerald-50 border-emerald-300';
                         statusTag = `<span class="text-[11px] font-extrabold text-emerald-700">✓ ${key}</span>`;
                     } else if (isSalah) {
@@ -2155,7 +2050,8 @@ function buatResponJSON(objek) {
                     const btns = ['A', 'B', 'C', 'D'].map(opt => {
                         let style = 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
                         if (ans === opt) {
-                            if (!key || opt === key) style = 'bg-emerald-600 text-white border-emerald-600 shadow-xs';
+                            if (isUncertain) style = 'bg-amber-500 text-white border-amber-600 shadow-xs';
+                            else if (!key || opt === key) style = 'bg-emerald-600 text-white border-emerald-600 shadow-xs';
                             else style = 'bg-rose-600 text-white border-rose-600 shadow-xs';
                         }
                         return `<button type="button" onclick="window.app.clickPG(${i}, '${opt}')" class="w-8 h-8 rounded-lg border text-xs font-extrabold transition active:scale-95 ${style}">${opt}</button>`;
@@ -2163,7 +2059,7 @@ function buatResponJSON(objek) {
 
                     html += `
                         <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${boxClass}">
-                            <div class="flex items-center gap-2 min-w-[78px]">
+                            <div class="flex items-center gap-2 min-w-[84px]">
                                 <span class="w-6 text-xs font-extrabold text-slate-700">${i}.</span>
                                 ${statusTag}
                             </div>
@@ -2174,7 +2070,7 @@ function buatResponJSON(objek) {
                 pgGrid.innerHTML = html;
             }
 
-            // Isian Singkat (Tombol Skor Cepat + Input Poin Custom per Soal)
+            // Isian Singkat
             const isianCard = document.getElementById('card-koreksi-isian');
             const isianList = document.getElementById('koreksi-isian-list');
             if (isianCount <= 0) {
@@ -2215,7 +2111,7 @@ function buatResponJSON(objek) {
                                     ${scoreBtns}
                                     <input type="number" step="0.5" min="0" max="${w}" value="${curSc}"
                                         onchange="window.app.pickIsianScore(${num}, Math.min(${w}, Math.max(0, Number(this.value) || 0)))"
-                                        title="Ketik poin kustom (Maks ${w})"
+                                        title="Ketik poin kustom"
                                         class="w-12 ml-1 px-1.5 py-1 rounded-lg border border-teal-300 bg-white text-xs font-extrabold text-center text-teal-900 focus:border-teal-600 outline-none">
                                 </div>
                             </div>
@@ -2226,7 +2122,7 @@ function buatResponJSON(objek) {
                 isianList.innerHTML = html;
             }
 
-            // Uraian (Tombol Skor Cepat + Input Poin Custom per Soal)
+            // Uraian
             const uraianCard = document.getElementById('card-koreksi-uraian');
             const uraianList = document.getElementById('koreksi-uraian-list');
             if (uraianCount <= 0) {
@@ -2267,7 +2163,7 @@ function buatResponJSON(objek) {
                                     ${scoreBtns}
                                     <input type="number" step="0.5" min="0" max="${w}" value="${curSc}"
                                         onchange="window.app.pickUraianScore(${num}, Math.min(${w}, Math.max(0, Number(this.value) || 0)))"
-                                        title="Ketik poin kustom (Maks ${w})"
+                                        title="Ketik poin kustom"
                                         class="w-12 ml-1 px-1.5 py-1 rounded-lg border border-cyan-300 bg-white text-xs font-extrabold text-center text-cyan-900 focus:border-cyan-600 outline-none">
                                 </div>
                             </div>
@@ -2282,23 +2178,23 @@ function buatResponJSON(objek) {
         }
 
         // =====================================================================
-        // 8. UNGGAH FOTO MULTI-HALAMAN & PEMINDAIAN GEMINI AI VIA PROXY
+        // UNGGAH FOTO HD & PEMINDAIAN GEMINI 3.5 FLASH
         // =====================================================================
         async function handleStudentPhotoUpload(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
 
             try {
-                toast(`Memproses ${files.length} foto...`, 'info');
+                toast(`Memproses ${files.length} foto resolusi tinggi...`, 'info');
                 for (const f of files) {
-                    const item = await compressImage(f, 1350, 0.8);
+                    const item = await compressImage(f, 2048, 0.9);
                     studentPhotos.push(item);
                 }
                 activeStudentPhotoIdx = studentPhotos.length - 1;
                 studentZoom = 1;
                 studentRotate = 0;
                 renderStudentPhotoViewer();
-                toast(`${files.length} foto lembar siswa berhasil dimuat.`);
+                toast(`${files.length} foto HD berhasil dimuat.`);
             } catch (err) {
                 toast(err.message || 'Gagal memuat foto.', 'error');
             } finally {
@@ -2360,7 +2256,8 @@ function buatResponJSON(objek) {
                 throw new Error('Link perantara AI belum terpasang di kode HTML.');
             }
 
-            const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+            // Prioritaskan gemini-3.5-flash untuk akurasi spasial tanda silang PG
+            const modelsToTry = ['gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 
             const parts = [{ text: prompt }];
             for (const p of photosArray) {
@@ -2376,7 +2273,7 @@ function buatResponJSON(objek) {
                 contents: [{ role: 'user', parts }],
                 generationConfig: {
                     responseMimeType: 'application/json',
-                    temperature: 0.1
+                    temperature: 0.05
                 }
             };
 
@@ -2419,7 +2316,7 @@ function buatResponJSON(objek) {
             const prevLabel = label.textContent;
 
             btn.disabled = true;
-            label.textContent = `Memindai ${studentPhotos.length} Halaman dengan AI...`;
+            label.textContent = `Memindai ${studentPhotos.length} Halaman HD dengan AI...`;
 
             try {
                 const subj = getCurrentSubject();
@@ -2427,23 +2324,27 @@ function buatResponJSON(objek) {
                 const isianCount = Number(subj.isianCount) || 0;
                 const uraianCount = Number(subj.uraianCount) || 0;
 
-                const prompt = `Anda adalah asisten guru MI/SD yang mengoreksi lembar jawaban ujian siswa untuk mata pelajaran "${subj.name}" (${subj.className}).
+                const prompt = `Anda adalah korektor ujian sekolah dasar/MI yang sangat teliti membaca tulisan tangan dan tanda silang siswa pada mata pelajaran "${subj.name}" untuk ${subj.className}.
+
 Struktur soal:
-- Pilihan Ganda: nomor 1 sampai ${pgCount}.
-- Isian Singkat: nomor ${pgCount + 1} sampai ${pgCount + isianCount} (skor maksimal ${subj.isianWeight} per soal). Kunci jawaban Isian: ${JSON.stringify(subj.isianKeys || {})}.
-- Uraian: nomor ${pgCount + isianCount + 1} sampai ${pgCount + isianCount + uraianCount} (skor maksimal ${subj.uraianWeight} per soal). Kunci jawaban Uraian: ${JSON.stringify(subj.uraianKeys || {})}.
+- Bagian I Pilihan Ganda: nomor 1 sampai ${pgCount}.
+- Bagian II Isian Singkat: nomor ${pgCount + 1} sampai ${pgCount + isianCount}, skor maksimal ${subj.isianWeight} per soal. Kunci Isian: ${JSON.stringify(subj.isianKeys || {})}.
+- Bagian III Uraian: nomor ${pgCount + isianCount + 1} sampai ${pgCount + isianCount + uraianCount}, skor maksimal ${subj.uraianWeight} per soal. Kunci Uraian: ${JSON.stringify(subj.uraianKeys || {})}.
 
-Tugas Anda:
-1. Baca Nama Siswa, Kelas, dan Nomor Absen jika tertera pada lembar jawaban.
-2. Baca jawaban Pilihan Ganda (A, B, C, atau D). Jika ada silangan yang dicoret penuh dan diganti silangan lain, ambil jawaban penggantinya.
-3. Transkripsikan tulisan tangan siswa pada bagian Isian & Uraian, lalu beri saran skor (0 hingga bobot maksimal soal tersebut) berdasarkan kesesuaian makna dengan kunci jawaban.
+ATURAN WAJIB PEMBACAAN PILIHAN GANDA:
+1. Periksa setiap nomor dari 1 hingga ${pgCount} secara berurutan. Jangan menebak berdasarkan kunci jawaban; baca murni dari tanda tinta atau pensil siswa pada foto!
+2. Siswa bisa menyilang langsung pada huruf a, b, c, d di lembar naskah soal yang sering terbagi dua kolom kiri-kanan, atau menyilang pada tabel kotak A, B, C, D terpisah. Pastikan posisi tanda silang, lingkaran, atau centang benar-benar tepat pada huruf pilihan di bawah nomor soal yang bersangkutan.
+3. Jika ada dua huruf yang ditandai pada satu nomor: tanda yang dicoret penuh, diarsir rapat, atau ditimpa garis tebal adalah ralat yang dibatalkan; ambil huruf lain yang bertanda silang atau lingkaran bersih.
+4. Jika suatu nomor tidak ada tanda pilihan sama sekali, isi dengan string kosong "".
+5. Jika tanda pada suatu nomor tampak samar, meragukan, atau ada coretan ralat yang membingungkan, masukkan nomor soal tersebut ke daftar array "uncertainPg" agar guru mengeceknya secara manual.
 
-Kembalikan HANYA JSON valid:
+Kembalikan HANYA JSON valid dengan format persis berikut:
 {
   "studentName": "string",
   "studentClass": "string",
   "studentAbsen": "string",
   "pgAnswers": { "1": "B" },
+  "uncertainPg": [4, 12],
   "isianResults": { "21": { "answer": "teks", "score": 2 } },
   "uraianResults": { "31": { "answer": "teks", "score": 3 } }
 }`;
@@ -2460,11 +2361,25 @@ Kembalikan HANYA JSON valid:
                     document.getElementById('input-student-absen').value = res.studentAbsen.trim();
                 }
 
+                sessionForm.pgUncertain = new Set();
+                if (Array.isArray(res.uncertainPg)) {
+                    res.uncertainPg.forEach(n => {
+                        const num = parseInt(n, 10);
+                        if (!isNaN(num) && num >= 1 && num <= pgCount) {
+                            sessionForm.pgUncertain.add(num);
+                        }
+                    });
+                }
+
                 if (res.pgAnswers) {
                     for (let i = 1; i <= pgCount; i++) {
                         const v = (res.pgAnswers[String(i)] || '').toUpperCase().trim();
-                        if (['A', 'B', 'C', 'D'].includes(v)) sessionForm.pgAns[i] = v;
-                        else delete sessionForm.pgAns[i];
+                        if (['A', 'B', 'C', 'D'].includes(v)) {
+                            sessionForm.pgAns[i] = v;
+                        } else {
+                            delete sessionForm.pgAns[i];
+                            sessionForm.pgUncertain.add(i);
+                        }
                     }
                 }
 
@@ -2497,7 +2412,12 @@ Kembalikan HANYA JSON valid:
                 }
 
                 renderKoreksiTab();
-                toast('Pemindaian AI selesai! Silakan sesuaikan poin per soal jika perlu lalu tekan Simpan Nilai Siswa.');
+                const cekCount = sessionForm.pgUncertain.size;
+                if (cekCount > 0) {
+                    toast(`Pemindaian selesai! Ada ${cekCount} nomor PG bertanda kuning yang perlu dicek ulang.`, 'warning');
+                } else {
+                    toast('Pemindaian AI HD selesai! Silakan periksa sekilas lalu tekan Simpan Nilai Siswa.');
+                }
             } catch (err) {
                 toast('Gagal memindai AI: ' + (err.message || 'Coba foto lebih terang dan ulangi.'), 'error');
             } finally {
@@ -2507,7 +2427,7 @@ Kembalikan HANYA JSON valid:
         }
 
         // =====================================================================
-        // 9. KELOLA MAPEL & KUNCI (OTOMATIS TERSIMPAN)
+        // KELOLA MAPEL & KUNCI
         // =====================================================================
         async function addNewSubjectImmediately() {
             const nameEl = document.getElementById('new-mapel-name');
@@ -2723,7 +2643,7 @@ Kembalikan HANYA JSON valid:
             try {
                 toast(`Memuat ${files.length} foto kunci...`, 'info');
                 for (const f of files) {
-                    const item = await compressImage(f, 1350, 0.8);
+                    const item = await compressImage(f, 1800, 0.88);
                     keyPhotos.push(item);
                 }
                 renderKeyPhotoGrid();
@@ -2777,7 +2697,7 @@ Gabungkan seluruh isi dari semua halaman gambar menjadi satu objek JSON:
 2. Ekstrak seluruh kunci Pilihan Ganda (pgKeys) berupa pasangan nomor soal dan huruf A/B/C/D.
 3. Ekstrak seluruh kunci Isian Singkat (isianKeys) berupa pasangan nomor soal dan teks jawaban.
 4. Ekstrak seluruh kunci Uraian (uraianKeys) berupa pasangan nomor soal dan pedoman jawabannya.
-5. Jika ada pedoman bobot skor (misal PG x 1, Isian x 2, Uraian x 3), masukkan ke pgWeight, isianWeight, uraianWeight.
+5. Jika ada pedoman bobot skor, masukkan ke pgWeight, isianWeight, uraianWeight.
 
 Kembalikan HANYA JSON valid:
 {
@@ -2835,7 +2755,7 @@ Kembalikan HANYA JSON valid:
         }
 
         // =====================================================================
-        // 10. SIMPAN NILAI SISWA (OTOMATIS KIRIM SPREADSHEET), REKAP & EKSPOR
+        // SIMPAN NILAI SISWA, REKAP & EKSPOR
         // =====================================================================
         async function saveStudentScore() {
             const nameEl = document.getElementById('input-student-name');
@@ -2908,7 +2828,7 @@ Kembalikan HANYA JSON valid:
                     );
                 } else {
                     record.sheetSynced = false;
-                    toast(`Nilai "${name}" tersimpan di aplikasi, tetapi gagal kirim ke Spreadsheet. Anda bisa kirim ulang di tab Rekap Nilai.`, 'warning');
+                    toast(`Nilai "${name}" tersimpan di aplikasi, tetapi gagal kirim ke Spreadsheet.`, 'warning');
                 }
             } else {
                 toast(isEditing
@@ -2928,6 +2848,7 @@ Kembalikan HANYA JSON valid:
             sessionForm = {
                 editingId: null,
                 pgAns: {},
+                pgUncertain: new Set(),
                 isianAns: {},
                 isianScores: {},
                 uraianAns: {},
@@ -3166,9 +3087,6 @@ Kembalikan HANYA JSON valid:
             refreshIcons();
         }
 
-        // =====================================================================
-        // 11. RENDER KESELURUHAN & KONTROLER GLOBAL
-        // =====================================================================
         function renderAll() {
             const koreksiSelect = document.getElementById('koreksi-subject-select');
             const rekapSelect = document.getElementById('rekap-subject-filter');
@@ -3246,14 +3164,15 @@ Kembalikan HANYA JSON valid:
                 toast(checked ? 'Pengiriman otomatis ke Spreadsheet diaktifkan.' : 'Pengiriman otomatis ke Spreadsheet dimatikan.', 'info');
             },
 
-            // Koreksi PG, Isian, Uraian per Soal
             clickPG(num, opt) {
                 if (sessionForm.pgAns[num] === opt) delete sessionForm.pgAns[num];
                 else sessionForm.pgAns[num] = opt;
+                if (sessionForm.pgUncertain) sessionForm.pgUncertain.delete(num);
                 renderKoreksiTab();
             },
             setAllPGCorrect() {
                 const subj = getCurrentSubject();
+                sessionForm.pgUncertain = new Set();
                 for (let i = 1; i <= (Number(subj.pgCount) || 0); i++) {
                     if (subj.pgKeys?.[i]) sessionForm.pgAns[i] = subj.pgKeys[i].toUpperCase();
                 }
@@ -3261,6 +3180,7 @@ Kembalikan HANYA JSON valid:
             },
             clearPGSelection() {
                 sessionForm.pgAns = {};
+                sessionForm.pgUncertain = new Set();
                 renderKoreksiTab();
             },
             pickIsianScore(num, sc) {
@@ -3296,7 +3216,6 @@ Kembalikan HANYA JSON valid:
                 renderKoreksiTab();
             },
 
-            // Kontrol Pratinjau Foto
             handleStudentPhotoUpload,
             switchStudentPhoto(idx) {
                 activeStudentPhotoIdx = idx;
@@ -3328,11 +3247,9 @@ Kembalikan HANYA JSON valid:
             },
             scanStudentSheetsWithAI,
 
-            // Simpan & Bersihkan Form
             saveStudentScore,
             resetStudentForm,
 
-            // Mapel & Kunci
             addNewSubjectImmediately,
             async duplicateSubject(id) {
                 const src = appData.subjects[id];
@@ -3383,21 +3300,19 @@ Kembalikan HANYA JSON valid:
             },
             extractKeyWithAI,
 
-            // Spreadsheet Actions
             saveSpreadsheetSettings,
             testSpreadsheetConnection,
             disconnectSpreadsheet,
             syncSingleRecordToSpreadsheet,
             syncAllRekapToSpreadsheet,
             copyAppsScriptCode() {
-                copyTextSafe(GOOGLE_APPS_SCRIPT_CODE, 'Kode Google Apps Script berhasil disalin! Silakan tempel di halaman Apps Script.');
+                copyTextSafe(GOOGLE_APPS_SCRIPT_CODE, 'Kode Google Apps Script berhasil disalin!');
             },
 
-            // Ekspor Rekap Ramah HP
             openExportRekapModal,
             copyRekapTSV() {
                 const { tsvText } = buildRekapExportFormats();
-                copyTextSafe(tsvText, 'Tabel disalin! Buka Excel / Google Sheets / WPS di HP lalu tekan Tempel (Paste).');
+                copyTextSafe(tsvText, 'Tabel disalin! Buka Excel / Google Sheets lalu tekan Tempel.');
             },
             copyRekapWhatsApp() {
                 const { waText } = buildRekapExportFormats();
@@ -3411,10 +3326,9 @@ Kembalikan HANYA JSON valid:
                 const { subj, csvText } = buildRekapExportFormats();
                 const safeName = (subj.name || 'Mapel').replace(/[^a-zA-Z0-9_-]/g, '_');
                 attemptFileDownload('\uFEFF' + csvText, `Rekap_SAS_${safeName}.csv`, 'text/csv;charset=utf-8;');
-                toast('Permintaan unduh .csv dikirim. Jika tidak muncul di HP, gunakan tombol Salin Tabel di atas.', 'info');
+                toast('Permintaan unduh CSV dikirim.', 'info');
             },
 
-            // Cadangan & Pulihkan Data JSON
             openBackupJsonModal() {
                 const payload = JSON.stringify({
                     app: 'Koreksi_SAS_MultiMapel',
@@ -3431,12 +3345,12 @@ Kembalikan HANYA JSON valid:
             },
             copyBackupJsonText() {
                 const txt = document.getElementById('backup-json-textarea').value;
-                copyTextSafe(txt, 'Kode Cadangan berhasil disalin! Simpan di Catatan HP Anda.');
+                copyTextSafe(txt, 'Kode Cadangan berhasil disalin!');
             },
             triggerJsonFileDownload() {
                 const txt = document.getElementById('backup-json-textarea').value;
                 attemptFileDownload(txt, `Cadangan_SAS_MultiMapel_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
-                toast('Permintaan unduh .json dikirim. Gunakan tombol Salin Kode Cadangan jika diblokir HP.', 'info');
+                toast('Permintaan unduh berkas cadangan dikirim.', 'info');
             },
             openRestoreJsonModal() {
                 document.getElementById('restore-json-textarea').value = '';
@@ -3449,7 +3363,7 @@ Kembalikan HANYA JSON valid:
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     document.getElementById('restore-json-textarea').value = e.target.result || '';
-                    toast('Berkas terbaca, klik "Pulihkan & Simpan Permanen Sekarang".', 'info');
+                    toast('Berkas terbaca, klik Pulihkan & Simpan Permanen Sekarang.', 'info');
                 };
                 reader.readAsText(file);
                 event.target.value = '';
@@ -3457,7 +3371,7 @@ Kembalikan HANYA JSON valid:
             async applyRestoreFromTextarea() {
                 const raw = document.getElementById('restore-json-textarea').value.trim();
                 if (!raw) {
-                    toast('Pilih berkas .json atau tempel kode cadangan terlebih dahulu.', 'warning');
+                    toast('Pilih berkas cadangan atau tempel kode cadangan terlebih dahulu.', 'warning');
                     return;
                 }
                 try {
@@ -3476,7 +3390,6 @@ Kembalikan HANYA JSON valid:
                 }
             },
 
-            // Aksi Tabel Rekap
             renderRekapView,
             editRekapItem(subjId, recId) {
                 const rec = (appData.rekap[subjId] || []).find(r => r.id === recId);
@@ -3485,6 +3398,7 @@ Kembalikan HANYA JSON valid:
                 sessionForm = {
                     editingId: rec.id,
                     pgAns: JSON.parse(JSON.stringify(rec.pgAns || {})),
+                    pgUncertain: new Set(),
                     isianAns: JSON.parse(JSON.stringify(rec.isianAns || {})),
                     isianScores: JSON.parse(JSON.stringify(rec.isianScores || {})),
                     uraianAns: JSON.parse(JSON.stringify(rec.uraianAns || {})),
@@ -3518,7 +3432,6 @@ Kembalikan HANYA JSON valid:
             closeConfirmDialog
         };
 
-        // Inisialisasi aplikasi saat halaman selesai dimuat
         window.addEventListener('DOMContentLoaded', () => {
             const codeBox = document.getElementById('apps-script-code-box');
             if (codeBox) codeBox.value = GOOGLE_APPS_SCRIPT_CODE;
