@@ -2259,10 +2259,9 @@ function buatResponJSON(objek) {
 
             // Urutan model & konfigurasi agar tetap ngebut sekaligus tahan terhadap perbedaan versi proxy Apps Script
             const attempts = [
-                { model: 'gemini-2.5-flash', fastNoThink: true },
-                { model: 'gemini-2.5-flash', fastNoThink: false },
-                { model: 'gemini-2.5-flash-lite', fastNoThink: false },
-                { model: 'gemini-2.0-flash', fastNoThink: false }
+                { model: 'gemini-3.8-flash', fastNoThink: true },
+                { model: 'gemini-3.8-flash', fastNoThink: false },
+                { model: 'gemini-2.5-flash', fastNoThink: false }
             ];
 
             const parts = [{ text: prompt }];
