@@ -186,7 +186,7 @@
                                         <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                                     </div>
                                     <p class="text-xs sm:text-sm font-bold text-slate-700">Unggah 1 atau beberapa halaman jawaban</p>
-                                    <p class="text-[11px] text-slate-400 mt-1">Foto otomatis diubah ke hitam putih ber-kontras tajam agar tanda silang kecil pada Pilihan Ganda terbaca presisi.</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">Foto otomatis diproses hitam putih resolusi tinggi dengan penguatan tinta/pensil tipis.</p>
                                 </div>
 
                                 <div id="student-preview-stage" class="hidden w-full h-[330px] sm:h-[380px] overflow-auto flex items-center justify-center p-2">
@@ -1247,6 +1247,7 @@ function buatResponJSON(objek) {
         let sessionForm = {
             editingId: null,
             pgAns: {},
+            pgNotes: {},
             pgUncertain: new Set(),
             isianAns: {},
             isianScores: {},
@@ -1384,7 +1385,7 @@ function buatResponJSON(objek) {
             closeConfirmDialog();
         });
 
-        // Filter pemindai dokumen: Hitam Putih (Grayscale) + Kontras Tinggi + Penajaman Tepi (Unsharp Mask)
+        // Filter pemindai dokumen HD: Hitam Putih + Penguatan Goresan Pensil Tipis + Penajaman Halus
         function applyDocumentScanFilter(ctx, width, height) {
             const imgData = ctx.getImageData(0, 0, width, height);
             const data = imgData.data;
@@ -1392,19 +1393,19 @@ function buatResponJSON(objek) {
             const gray = new Uint8Array(totalPixels);
             const histogram = new Uint32Array(256);
 
-            // 1. Konversi ke hitam putih & hitung distribusi kecerahan piksel
+            // 1. Konversi ke skala abu-abu dan hitung sebaran kecerahan kertas vs tinta
             for (let i = 0, p = 0; i < data.length; i += 4, p++) {
                 const lum = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
                 gray[p] = lum;
                 histogram[lum]++;
             }
 
-            // 2. Kalibrasi titik hitam (tinta/pensil) & titik putih (kertas) secara adaptif
+            // 2. Tentukan titik hitam tinta pekat dan titik putih kertas secara adaptif
             let acc = 0;
-            let blackPoint = 25;
-            let whitePoint = 215;
-            const lowTarget = Math.floor(totalPixels * 0.02);
-            const highTarget = Math.floor(totalPixels * 0.78);
+            let blackPoint = 20;
+            let whitePoint = 205;
+            const lowTarget = Math.floor(totalPixels * 0.015);
+            const highTarget = Math.floor(totalPixels * 0.68);
 
             for (let v = 0; v < 256; v++) {
                 acc += histogram[v];
@@ -1412,23 +1413,21 @@ function buatResponJSON(objek) {
                 if (acc <= highTarget) whitePoint = v;
             }
 
-            blackPoint = Math.min(85, Math.max(10, blackPoint));
-            whitePoint = Math.max(blackPoint + 75, Math.min(242, whitePoint));
+            blackPoint = Math.min(75, Math.max(8, blackPoint));
+            whitePoint = Math.max(blackPoint + 80, Math.min(238, whitePoint));
             const range = whitePoint - blackPoint;
 
-            // Kurva kontras tinggi agar latar kertas bersih putih & goresan pensil/pulpen pekat
+            // Kurva gamma pemindai: latar kertas bersih putih, goresan pensil 2B tipis ikut dihitamkan
             const lut = new Uint8Array(256);
             for (let v = 0; v < 256; v++) {
-                let norm = (v - blackPoint) / range;
+                const norm = (v - blackPoint) / range;
                 if (norm <= 0) {
                     lut[v] = 0;
                 } else if (norm >= 1) {
                     lut[v] = 255;
                 } else {
-                    const contrasted = norm < 0.5
-                        ? 0.5 * Math.pow(norm * 2, 1.35)
-                        : 1 - 0.5 * Math.pow((1 - norm) * 2, 1.35);
-                    lut[v] = Math.max(0, Math.min(255, Math.round(contrasted * 255)));
+                    const darkened = Math.pow(norm, 1.65);
+                    lut[v] = Math.max(0, Math.min(255, Math.round(darkened * 255)));
                 }
             }
 
@@ -1436,7 +1435,7 @@ function buatResponJSON(objek) {
                 gray[p] = lut[gray[p]];
             }
 
-            // 3. Pertajam tepi (Unsharp Mask 3x3) agar tanda silang & huruf kecil tajam
+            // 3. Penajaman tepi proporsional agar tanda silang X tidak melebur dengan huruf a/b/c/d
             for (let y = 0; y < height; y++) {
                 const rowOffset = y * width;
                 for (let x = 0; x < width; x++) {
@@ -1444,7 +1443,8 @@ function buatResponJSON(objek) {
                     let sharpVal = gray[p];
                     if (x > 0 && x < width - 1 && y > 0 && y < height - 1) {
                         const neighborsAvg = (gray[p - 1] + gray[p + 1] + gray[p - width] + gray[p + width]) >> 2;
-                        sharpVal = (gray[p] << 1) - neighborsAvg;
+                        const detail = gray[p] - neighborsAvg;
+                        sharpVal = Math.round(gray[p] + detail * 0.65);
                         if (sharpVal < 0) sharpVal = 0;
                         else if (sharpVal > 255) sharpVal = 255;
                     }
@@ -1459,8 +1459,8 @@ function buatResponJSON(objek) {
             ctx.putImageData(imgData, 0, 0);
         }
 
-        // Kompresi ukuran optimal (maks 1280px, kualitas 0.72) + Hitam Putih Kontras Tajam
-        function compressImage(file, maxWidth = 1280, quality = 0.72) {
+        // Kompresi resolusi tinggi (1920px, kualitas 0.86) + Hitam Putih Kontras Tajam
+        function compressImage(file, maxWidth = 1920, quality = 0.86) {
             return new Promise((resolve, reject) => {
                 const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
@@ -2108,6 +2108,7 @@ function buatResponJSON(objek) {
                 for (let i = 1; i <= pgCount; i++) {
                     const key = (subj.pgKeys?.[i] || '').toUpperCase();
                     const ans = (sessionForm.pgAns[i] || '').toUpperCase();
+                    const note = sessionForm.pgNotes?.[i] || '';
                     const isUncertain = sessionForm.pgUncertain && sessionForm.pgUncertain.has(i);
                     const isBenar = ans && key && ans === key;
                     const isSalah = ans && key && ans !== key;
@@ -2135,13 +2136,20 @@ function buatResponJSON(objek) {
                         return `<button type="button" onclick="window.app.clickPG(${i}, '${opt}')" class="w-8 h-8 rounded-lg border text-xs font-extrabold transition active:scale-95 ${style}">${opt}</button>`;
                     }).join('');
 
+                    const noteHtml = note
+                        ? `<p class="text-[10px] text-slate-500 truncate mt-1" title="${esc(note)}">${esc(note)}</p>`
+                        : '';
+
                     html += `
-                        <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${boxClass}">
-                            <div class="flex items-center gap-2 min-w-[84px]">
-                                <span class="w-6 text-xs font-extrabold text-slate-700">${i}.</span>
-                                ${statusTag}
+                        <div class="px-3 py-2 rounded-xl border ${boxClass}">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2 min-w-[84px]">
+                                    <span class="w-6 text-xs font-extrabold text-slate-700">${i}.</span>
+                                    ${statusTag}
+                                </div>
+                                <div class="flex items-center gap-1.5">${btns}</div>
                             </div>
-                            <div class="flex items-center gap-1.5">${btns}</div>
+                            ${noteHtml}
                         </div>
                     `;
                 }
@@ -2263,16 +2271,16 @@ function buatResponJSON(objek) {
             if (files.length === 0) return;
 
             try {
-                toast(`Memproses ${files.length} foto hitam putih kontras tajam...`, 'info');
+                toast(`Memproses ${files.length} foto hitam putih resolusi tinggi...`, 'info');
                 const compressedItems = await Promise.all(
-                    files.map(f => compressImage(f, 1280, 0.72))
+                    files.map(f => compressImage(f, 1920, 0.86))
                 );
                 studentPhotos.push(...compressedItems);
                 activeStudentPhotoIdx = studentPhotos.length - 1;
                 studentZoom = 1;
                 studentRotate = 0;
                 renderStudentPhotoViewer();
-                toast(`${files.length} foto hitam putih tajam berhasil dimuat.`);
+                toast(`${files.length} foto hitam putih HD berhasil dimuat.`);
             } catch (err) {
                 toast(err.message || 'Gagal memuat foto.', 'error');
             } finally {
@@ -2350,7 +2358,7 @@ function buatResponJSON(objek) {
                 contents: [{ role: 'user', parts }],
                 generationConfig: {
                     responseMimeType: 'application/json',
-                    temperature: 0.05
+                    temperature: 0.0
                 }
             };
 
@@ -2401,27 +2409,33 @@ function buatResponJSON(objek) {
                 const isianCount = Number(subj.isianCount) || 0;
                 const uraianCount = Number(subj.uraianCount) || 0;
 
-                const prompt = `Anda adalah korektor ujian sekolah dasar/MI yang sangat teliti membaca tulisan tangan dan tanda silang siswa pada mata pelajaran "${subj.name}" untuk ${subj.className}.
+                const prompt = `Anda adalah korektor ujian SD/MI yang sangat cermat membaca tanda silang dan tulisan tangan siswa pada mata pelajaran "${subj.name}" kelas ${subj.className}.
 
 Struktur soal:
 - Bagian I Pilihan Ganda: nomor 1 sampai ${pgCount}.
 - Bagian II Isian Singkat: nomor ${pgCount + 1} sampai ${pgCount + isianCount}, skor maksimal ${subj.isianWeight} per soal. Kunci Isian: ${JSON.stringify(subj.isianKeys || {})}.
 - Bagian III Uraian: nomor ${pgCount + isianCount + 1} sampai ${pgCount + isianCount + uraianCount}, skor maksimal ${subj.uraianWeight} per soal. Kunci Uraian: ${JSON.stringify(subj.uraianKeys || {})}.
 
-ATURAN WAJIB PEMBACAAN PILIHAN GANDA:
-1. Periksa setiap nomor dari 1 hingga ${pgCount} secara berurutan. Jangan menebak berdasarkan kunci jawaban; baca murni dari tanda tinta atau pensil siswa pada foto!
-2. Siswa bisa menyilang langsung pada huruf a, b, c, d di lembar naskah soal yang sering terbagi dua kolom kiri-kanan, atau menyilang pada tabel kotak A, B, C, D terpisah. Pastikan posisi tanda silang, lingkaran, atau centang benar-benar tepat pada huruf pilihan di bawah nomor soal yang bersangkutan.
-3. Jika ada dua huruf yang ditandai pada satu nomor: tanda yang dicoret penuh, diarsir rapat, atau ditimpa garis tebal adalah ralat yang dibatalkan; ambil huruf lain yang bertanda silang atau lingkaran bersih.
-4. Jika suatu nomor tidak ada tanda pilihan sama sekali, isi dengan string kosong "".
-5. Jika tanda pada suatu nomor tampak samar, meragukan, atau ada coretan ralat yang membingungkan, masukkan nomor soal tersebut ke daftar array "uncertainPg" agar guru mengeceknya secara manual.
+ATURAN WAJIB UNTUK SETIAP NOMOR PILIHAN GANDA (1 sampai ${pgCount}):
+1. Perhatikan tata letak naskah soal yang sering dibagi menjadi 2 kolom (kolom kiri dan kolom kanan) atau lembar kotak A B C D. Jangan pernah tertukar antara nomor di kolom kiri dan kolom kanan!
+2. Untuk SETIAP nomor dari 1 hingga ${pgCount}, wajib isi objek "pgDetails" dengan:
+   - "qSnippet": tulis 2-3 kata awal dari teks soal nomor tersebut agar posisi nomor soal terkunci dan tidak bergeser.
+   - "visualMark": jelaskan secara singkat apa yang terlihat pada pilihan a, b, c, d di bawah soal nomor itu (contoh: "X tebal di huruf b", "silang tipis pensil di d", "X di a, huruf c dicoret rapat", atau "tidak ada tanda").
+   - "answer": huruf "A", "B", "C", atau "D" yang dipilih siswa, atau "" jika kosong.
+   - "confident": true jika tanda pilihan jelas, atau false jika meragukan/samar/ada ralat coretan.
+3. Cara membedakan pilihan aktif vs ralat:
+   - Huruf pilihan aktif memiliki tanda silang (X), lingkaran (O), atau centang (✓) yang bersih pada huruf atau tepat di depan huruf a., b., c., d.
+   - Jika satu huruf diarsir penuh, dicoret garis mendatar (=), atau ditimpa coretan tebal, anggap huruf itu dibatalkan dan ambil huruf lain yang memiliki tanda silang bersih.
+4. Baca murni dari tanda siswa pada gambar, JANGAN menebak jawaban berdasarkan materi pelajaran!
 
-Kembalikan HANYA JSON valid dengan format persis berikut:
+Kembalikan HANYA JSON valid dengan struktur persis berikut:
 {
   "studentName": "string",
   "studentClass": "string",
   "studentAbsen": "string",
-  "pgAnswers": { "1": "B" },
-  "uncertainPg": [4, 12],
+  "pgDetails": {
+    "1": { "qSnippet": "dua kata awal", "visualMark": "X di huruf b", "answer": "B", "confident": true }
+  },
   "isianResults": { "21": { "answer": "teks", "score": 2 } },
   "uraianResults": { "31": { "answer": "teks", "score": 3 } }
 }`;
@@ -2439,6 +2453,8 @@ Kembalikan HANYA JSON valid dengan format persis berikut:
                 }
 
                 sessionForm.pgUncertain = new Set();
+                sessionForm.pgNotes = {};
+
                 if (Array.isArray(res.uncertainPg)) {
                     res.uncertainPg.forEach(n => {
                         const num = parseInt(n, 10);
@@ -2448,15 +2464,26 @@ Kembalikan HANYA JSON valid dengan format persis berikut:
                     });
                 }
 
-                if (res.pgAnswers) {
-                    for (let i = 1; i <= pgCount; i++) {
-                        const v = (res.pgAnswers[String(i)] || '').toUpperCase().trim();
-                        if (['A', 'B', 'C', 'D'].includes(v)) {
-                            sessionForm.pgAns[i] = v;
-                        } else {
-                            delete sessionForm.pgAns[i];
+                for (let i = 1; i <= pgCount; i++) {
+                    const detail = res.pgDetails?.[String(i)];
+                    const fallbackAns = res.pgAnswers?.[String(i)];
+                    const rawAns = detail ? detail.answer : fallbackAns;
+                    const cleanAns = (rawAns || '').toUpperCase().trim();
+
+                    if (detail) {
+                        const markInfo = detail.visualMark ? detail.visualMark.trim() : '';
+                        const snipInfo = detail.qSnippet ? `"${detail.qSnippet.trim()}"` : '';
+                        sessionForm.pgNotes[i] = [markInfo, snipInfo].filter(Boolean).join(' • ');
+                        if (detail.confident === false) {
                             sessionForm.pgUncertain.add(i);
                         }
+                    }
+
+                    if (['A', 'B', 'C', 'D'].includes(cleanAns)) {
+                        sessionForm.pgAns[i] = cleanAns;
+                    } else {
+                        delete sessionForm.pgAns[i];
+                        sessionForm.pgUncertain.add(i);
                     }
                 }
 
@@ -2718,9 +2745,9 @@ Kembalikan HANYA JSON valid dengan format persis berikut:
             if (files.length === 0) return;
 
             try {
-                toast(`Memproses ${files.length} foto kunci hitam putih tajam...`, 'info');
+                toast(`Memproses ${files.length} foto kunci hitam putih HD...`, 'info');
                 const compressedItems = await Promise.all(
-                    files.map(f => compressImage(f, 1280, 0.72))
+                    files.map(f => compressImage(f, 1920, 0.86))
                 );
                 keyPhotos.push(...compressedItems);
                 renderKeyPhotoGrid();
@@ -2925,6 +2952,7 @@ Kembalikan HANYA JSON valid:
             sessionForm = {
                 editingId: null,
                 pgAns: {},
+                pgNotes: {},
                 pgUncertain: new Set(),
                 isianAns: {},
                 isianScores: {},
@@ -3257,6 +3285,7 @@ Kembalikan HANYA JSON valid:
             },
             clearPGSelection() {
                 sessionForm.pgAns = {};
+                sessionForm.pgNotes = {};
                 sessionForm.pgUncertain = new Set();
                 renderKoreksiTab();
             },
@@ -3475,6 +3504,7 @@ Kembalikan HANYA JSON valid:
                 sessionForm = {
                     editingId: rec.id,
                     pgAns: JSON.parse(JSON.stringify(rec.pgAns || {})),
+                    pgNotes: {},
                     pgUncertain: new Set(),
                     isianAns: JSON.parse(JSON.stringify(rec.isianAns || {})),
                     isianScores: JSON.parse(JSON.stringify(rec.isianScores || {})),
