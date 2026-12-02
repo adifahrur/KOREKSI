@@ -632,8 +632,6 @@
   <script type="module">
     // =========================================================================
     // PENGATURAN LINK PERANTARA AI (ISI 1 KALI SEBELUM UNGGAH KE GITHUB)
-    // Ganti tulisan di dalam tanda kutip di bawah ini dengan URL Aplikasi Web
-    // (/exec) dari Google Apps Script perantara Gemini AI Anda.
     // =========================================================================
     const AI_PROXY_URL = "https://script.google.com/macros/s/AKfycbwEc49ZcnbktyzCwGwqrw8s5bKTluBApDD6x-KdAdp3tFduGc236YZ5l-liw2bAot6e-g/exec";
 
@@ -859,7 +857,7 @@
         throw new Error("Link perantara AI belum dipasang di kode HTML. Tempelkan URL /exec Apps Script pada variabel AI_PROXY_URL sebelum mengunggah ke GitHub.");
       }
 
-      const modelsToTry = ["gemini-3.8-flash", "gemini-2.5-flash"];
+      const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
 
       const parts = [{ text: prompt }];
       for (const p of photosArray) {
